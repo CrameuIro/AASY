@@ -1,12 +1,12 @@
-from cli import cli_print, artistic_print, cli_exit
+from cli import cli_print, cli_exit, artistic_font
+from manage import app_overview, app_search, app_add
 
 # 主菜单
 def main_menu():
     while True:
-        cli_print(["/cs"])
-        artistic_print("AASY")
-        cli_print(["1) App Overview", "2) Search Apps", "3) Add Apps", "0) Exit", ""])
+        cli_print(["/cs", artistic_font("AASY"), "1) App Overview", "2) Search Apps", "3) Add Apps", "0) Exit", ""])
         action = input().strip()
+        cli_print(["/cs"])
         if action == "0":
             cli_exit()
         elif action == "1":
@@ -15,16 +15,6 @@ def main_menu():
             app_search()
         elif action == "3":
             app_add()
-        
-# 应用概览
-def app_overview():
-
-# 应用搜索
-def app_search():
-
-# 应用添加
-def app_add():
-
 
 if __name__ == '__main__':
     main_menu()

@@ -4,7 +4,7 @@ import os
 from cli import cli_print,cli_exit
 
 # 读取应用来源yaml文件。若有误返回False
-def get_source_yaml():
+def get_src_yaml():
     src_yaml_path = get_aasy_config("src_yaml_path")
     yaml_error = 0
     
@@ -25,7 +25,7 @@ def get_source_yaml():
     # 第一层：字典
     expected = {"metadata": list, "category": list, "codetype": list, "app": list}
     target_cont = yaml_data
-    if not (expected.keys() == target_cont.keys() and all(isinstance(expected[val], target_cont[val])) for val in target_cont):
+    if not (expected.keys() == target_cont.keys() and (all(isinstance(expected[val], target_cont[val])) for val in target_cont)):
         yaml_error = 3
     
     # （未完成）
@@ -40,14 +40,14 @@ def get_source_yaml():
     elif yaml_error == 3:
         cli_print(["/cs", f"The content of File '{src_yaml_path}' is incorrect."])
 
-    SL_source_yaml()
+    SL_src_yaml()
     return False
 
         
 
         
 # 没有可用的应用来源yaml文件，备份旧的&创建新的。
-def SL_source_yaml()
+def SL_src_yaml():
     src_yaml_path = get_aasy_config("src_yaml_path")
     bad_yaml_path = get_aasy_config("bad_yaml_path")
     
