@@ -28,9 +28,8 @@ def app_overview():
     # 整合表格
     tab_list = [cli_table(head = tab1_head, cont = tab1_cont), cli_table(head = tab2_head, cont = tab2_cont)]
     tab_amount = len(tab_list)
-    cli_print(tab_list + [""])
-    
-    action = input("Show more? (y/n)\n").strip().lower()
+    cli_print(tab_list + ["", "Show more? (y/n)"])
+    action = input().strip().lower()
     if action != "y":
         return
     

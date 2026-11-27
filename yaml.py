@@ -144,20 +144,22 @@ def show_yaml_error(report: list):
     
 # 没有可用的应用来源yaml文件，备份旧的&创建新的。
 def sl_src_yaml():
-    src_yaml_path = get_aasy_config("src_yaml_path")
     bad_yaml_path = get_aasy_config("bad_yaml_path")
     
-    input()
-    # 未完成：先根据是否找到aasy_source.yaml决定是 1. 备份旧的创建新的 还是 2. 只创建新的 
-    
-    '''
-    # 询问用户是否继续
-    cli_print(["", f"You need a new '{src_yaml_path}' file.", "It will rename your old file, if it exists:", "'{src_yaml_path}' -> '{bad_yaml_path}'.", "Continue? (y/n)"])
-    if not input().strip().lower() == 'y':
-        return
-    
-    # 备份旧的（未完成）
-    
-    # 创建新的（未完成）
-    yaml_data = {}
-    '''
+    # 检查文件是否存在
+    if os.path.exists(src_yaml_path):
+        # 先备份旧的，这里询问用户是否继续
+        cli_print(["", f"You need a new '{src_yaml_path}' file.", "It will rename your old one before creating the new one:", "'{src_yaml_path}' -> '{bad_yaml_path}'.", "Continue? (y/n)"])
+        if not input().strip().lower() == 'y':
+            return
+        try:
+            os.replace(src_yaml_path, bad_yaml_path)
+        except:
+            cli_print([""]) #这里继续
+            return
+        
+    # 创建新的
+    yaml_data = get_aasy_config("src_yaml_template")
+    yaml = YAML()
+    with open(src_yaml_path, 'w', encoding = 'utf-8') as f:
+        yaml.dump(yaml_data, f)
