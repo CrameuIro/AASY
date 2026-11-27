@@ -1,9 +1,11 @@
-from yaml import get_src_yaml
+from yaml import get_src_yaml, check_src_yaml, sl_src_yaml
 from cli import cli_print, cli_table
 
 # 应用概览
 def app_overview():
     yaml_data = get_src_yaml()
+    if not yaml_data:
+        return
     #print(yaml_data)
     
     yaml_md = yaml_data["metadata"]
@@ -25,6 +27,7 @@ def app_overview():
     
     # 整合表格
     tab_list = [cli_table(head = tab1_head, cont = tab1_cont), cli_table(head = tab2_head, cont = tab2_cont)]
+    tab_amount = len(tab_list)
     cli_print(tab_list + [""])
     
     action = input("Show more? (y/n)\n").strip().lower()
@@ -40,8 +43,9 @@ def app_overview():
                 tab_cont.append([app])
         if tab_cont:
             tab_list.append(cli_table(head = tab_head, cont = tab_cont))
-    if tab_list:
-        cli_print(["/cs"] + tab_list + ["", "/ps"])
+    if not len(tab_list) > tab_amount:
+        tab_list.append("\nNo more details.")
+    cli_print(["/cs"] + tab_list + ["", "/ps"])
 
 # 应用搜索
 def app_search():
