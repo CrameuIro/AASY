@@ -1,5 +1,6 @@
 from yaml import get_src_yaml, check_src_yaml, sl_src_yaml
 from cli import cli_print, cli_table
+import time
 
 # 应用概览
 def app_overview():
@@ -14,7 +15,9 @@ def app_overview():
     
     # 表格1：元数据
     tab1_head = [i for i in yaml_md]
-    tab1_cont = [[yaml_md[i] for i in yaml_md]]
+    tab1_cont = [yaml_md[i] for i in yaml_md]
+    tab1_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab1_cont[1]))
+    tab1_cont = [tab1_cont]
     # 表格2：分类计数
     tab2_head = ["category", "count"]
     cat_count = []

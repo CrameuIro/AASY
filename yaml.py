@@ -1,6 +1,6 @@
 from ruamel.yaml import YAML
 from init import get_aasy_config
-import os
+import os, re, time
 from cli import cli_print,cli_exit, cli_table
 
 # 读取应用来源yaml文件。若有误返回False
@@ -55,8 +55,8 @@ def check_src_yaml():
         
     ''' "metadata": {...} 至少包含author, update_time键'''
     target = yaml_data["metadata"]
-    expected = {"author", "update_time"}
-    if not expected <= target.keys():
+    expected = ["author", "update_time"]
+    if not set(expected) <= target.keys():
         # 返回报告
         required = f"metadata must include {list(expected)}."
         actual = [key for key in target.keys()]
@@ -80,33 +80,33 @@ def check_src_yaml():
         
     ''' "app": {"app_name": {...}} 是字典，至少包含cat_id, typ_id键，且对应值在范围内 '''
     target = yaml_data["app"]
-    expected = {"cat_id", "typ_id"}
+    expected = ["cat_id", "typ_id"]
     max_id_list = [len(yaml_data["category"]) - 1, len(yaml_data["codetype"]) - 1]
-    target2_list = list(expected)
     for app_name, attr in target.items():
         if not isinstance(attr, dict):
             # 返回报告
             required = "Attributes of each app must be dict."
             actual = f"Attributes of {app_name} is a(n) {type(attr).__name__}."
             return [3, required, actual]
-        if not expected <= attr.keys():
+        if not set(expected) <= attr.keys():
             # 返回报告
-            required = f"Attributes of each app must include {list(expected)}."
+            required = f"Attributes of each app must include {expected}."
             actual = f"Attribute(s) of {app_name}: {[key for key in attr.keys()]}."
             return [3, required, actual]
 
-        for target2, max_id_count in zip(target2_list, max_id_list):
-            target2_id = attr[target2]
-            if not (isinstance(target2_id, int) and 0 <= target2_id <= max_id_count):
+        for exp, max_id_count in zip(expected, max_id_list):
+            exp_id = attr[exp]
+            if not (isinstance(exp_id, int) and 0 <= exp_id <= max_id_count):
                 # 返回报告
                 required = {}
-                for target2, max_id_count in zip(target2_list, max_id_list):
-                    required[target2] = f"[0, {max_id_count}]"
+                for exp, max_id_count in zip(expected, max_id_list):
+                    required[exp] = f"[0, {max_id_count}]"
                 actual = {}
-                for target2 in (target2_list):
-                    target2_id = attr[target2]
-                    actual[target2] = target2_id
+                for exp in (expected):
+                    exp_id = attr[exp]
+                    actual[exp] = exp_id
                 error_app = app_name
+                
                 return [5, required, actual, error_app]
 
             
@@ -146,20 +146,39 @@ def show_yaml_error(report: list):
 def sl_src_yaml():
     bad_yaml_path = get_aasy_config("bad_yaml_path")
     
+    # 这里询问用户是否继续
+    cli_print(["", f"A valid '{src_yaml_path}' file is required.", f"Would you like to create a new '{src_yaml_path}' file?", f"If one already exists, the original one will be renamed to '{bad_yaml_path}'.", "(y/n)"])
+    if not input().strip().lower() == 'y':
+        return
+        
     # 检查文件是否存在
     if os.path.exists(src_yaml_path):
-        # 先备份旧的，这里询问用户是否继续
-        cli_print(["", f"You need a new '{src_yaml_path}' file.", "It will rename your old one before creating the new one:", "'{src_yaml_path}' -> '{bad_yaml_path}'.", "Continue? (y/n)"])
-        if not input().strip().lower() == 'y':
-            return
+        # 备份旧的
         try:
             os.replace(src_yaml_path, bad_yaml_path)
         except:
-            cli_print([""]) #这里继续
+            cli_print(["/cs", f"Unable to rename {src_yaml_path}."]) #这里继续
             return
         
     # 创建新的
     yaml_data = get_aasy_config("src_yaml_template")
     yaml = YAML()
+    
+    # 要求用户先输入名称
+    canc_code = get_aasy_config("cancel_code")
+    while True:
+        cli_print(["/cs", "Please provide a name for creating the new file.", "You may use uppercase and lowercase letters and numbers; the name must be between 2 and 16 characters long.", f"Enter {canc_code} to cancel."])
+        md_author = input().strip()
+        if md_author == canc_code:
+            return
+        # 满足条件，继续
+        if re.fullmatch(r'[a-zA-Z0-9]{2,16}', md_author):
+            break
+    
+    yaml_data["metadata"]["author"] = md_author
+    yaml_data["metadata"]["update_time"] = int(time.time())
+    
+    # 写入新文件
     with open(src_yaml_path, 'w', encoding = 'utf-8') as f:
         yaml.dump(yaml_data, f)
+        
