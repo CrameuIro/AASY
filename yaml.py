@@ -157,7 +157,7 @@ def sl_src_yaml():
         try:
             os.replace(src_yaml_path, bad_yaml_path)
         except:
-            cli_print(["/cs", f"Unable to rename {src_yaml_path}."]) #这里继续
+            cli_print(["/cs", f"Unable to rename {src_yaml_path}."])
             return
         
     # 创建新的
@@ -167,7 +167,7 @@ def sl_src_yaml():
     # 要求用户先输入名称
     canc_code = get_aasy_config("cancel_code")
     while True:
-        cli_print(["/cs", "Please provide a name for creating the new file.", "You may use uppercase and lowercase letters and numbers; the name must be between 2 and 16 characters long.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", "Please provide a name for creating the new file.", "You may use uppercase and lowercase letters and numbers; the name must be 2 ~ 16 characters long.", f"Enter {canc_code} to cancel."])
         md_author = input().strip()
         if md_author == canc_code:
             return

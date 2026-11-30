@@ -1,5 +1,6 @@
 from yaml import get_src_yaml, check_src_yaml, sl_src_yaml
 from cli import cli_print, cli_table
+from init import get_aasy_config
 import time
 
 # 应用概览
@@ -7,7 +8,6 @@ def app_overview():
     yaml_data = get_src_yaml()
     if not yaml_data:
         return
-    #print(yaml_data)
     
     yaml_md = yaml_data["metadata"]
     yaml_cat = yaml_data["category"]
@@ -55,4 +55,35 @@ def app_search():
 
 # 应用添加
 def app_add():
+    canc_code = get_aasy_config("cancel_code")
+    
+    # 用一个变量和一个字典存储新应用信息
+    global app_name, app_info
+    app_name = ""
+    app_info = {"category": "", "codetype": "", "f-droid url": "", "github url": "", "official url": ""}
+    # 输入应用名称
+    while True:
+        cli_print(["/cs", "Please enter the name of the new app.", "The name must be 2 ~ 64 characters long.", f"Enter {canc_code} to cancel."])
+        app_name = input().strip()
+        if app_name == canc_code:
+            return
+        if 2 <= len(app_name) <= 64:
+            break
+    
+    yaml_data = get_src_yaml()
+    if not yaml_data:
+        return
+    # 获取category列表
+    cat_list = yaml_data["category"]
+    cli_print(["/cs", app_info_tab(), cli_table(head = ["id", "category"], title = "App Categories", cont = [[index, cat] for index, cat in enumerate(cat_list)]), "Please enter the category ID to which the new app belongs."])
+    input() # 这里继续
+    
+    
+    
+    
     return
+    
+# 生成新应用信息表格
+def app_info_tab():
+    tab = cli_table(head = ["name", app_name], title = "New App Details", cont = [[key, val] for key, val in app_info.items()])
+    return tab
