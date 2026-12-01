@@ -181,4 +181,3 @@ def sl_src_yaml():
     # 写入新文件
     with open(src_yaml_path, 'w', encoding = 'utf-8') as f:
         yaml.dump(yaml_data, f)
-        
