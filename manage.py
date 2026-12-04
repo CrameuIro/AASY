@@ -5,6 +5,8 @@ import time
 
 # 应用概览
 def app_overview():
+    canc_code = get_aasy_config("cancel_code")
+    
     yaml_data = get_src_yaml()
     if not yaml_data:
         return
@@ -18,36 +20,85 @@ def app_overview():
     tab1_cont = [yaml_md[i] for i in yaml_md]
     tab1_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab1_cont[1]))
     tab1_cont = [tab1_cont]
-    # 表格2：分类计数
-    tab2_head = ["category", "count"]
+    # 表格2：应用分类计数
+    tab2_head = ["id", "category", "count"]
     cat_count = []
-    for i in yaml_cat:
+    tot_cat_count = 0
+    for cat in yaml_cat:
         cat_count.append(0)
-    for i in yaml_app:
-        cat_id = yaml_app[i]["cat_id"]
+    for app in yaml_app:
+        cat_id = yaml_app[app]["cat_id"]
         cat_count[cat_id] += 1
-    tab2_cont = [[cat, count] for cat, count in zip(yaml_cat, cat_count)]
+        tot_cat_count += 1
     
-    # 整合表格
+    '''
+    # 表格2：模拟柱状图
+    barc_onetwenty = tot_cat_count // 20
+    barc_cat_count = []
+    barc_tot_cat_count = f"■■■■■■■■■■■■■■■■■■■■ {tot_cat_count}"
+    for cat in cat_count:
+        barc = ""
+        for times in range (0, cat // barc_onetwenty):
+            barc += "■"
+        while len(barc) < 20:
+            barc += "□"
+        barc_cat_count.append(f"{barc} {cat}")
+    '''
+    
+    tab2_cont = [[index + 1, cat, count] for (index, cat), count in zip(enumerate(yaml_cat), cat_count)]
+    tab2_cont += ["/d", [0, "Total", tot_cat_count]]
+
+    # 整合表格并打印
     tab_list = [cli_table(head = tab1_head, cont = tab1_cont), cli_table(head = tab2_head, cont = tab2_cont)]
     tab_amount = len(tab_list)
-    cli_print(tab_list + ["", "Show more? (y/n)"])
+    cli_print(tab_list)
+    
+    # 询问是否继续
+    if tot_cat_count == 0:
+        cli_print(["", "No apps found.", "/ps"])
+        return
+    cli_print(["", "Enter id to view category details,", f"or enter {canc_code} to exit."])
+    action = input().strip().lower()
+    if action == canc_code:
+        return
+    try:
+        action = int(action)
+    except:
+        return
+    if action == 0:
+        # 显示全部
+        input()
+    elif 1 <= action <= len(yaml_cat):
+        # 显示对应分类
+        input()
+    else:
+        return
+    
+    '''
+    ["", "Show more? (y/n)"]
     action = input().strip().lower()
     if action != "y":
         return
     
     # 附加表格：各分类应用一览
     for cat_index, cat_name in enumerate(yaml_cat):
-        tab_head = [cat_name]
+        tab_head = [f"{cat_index + 1}. {cat_name} "]
         tab_cont = []
         for app in yaml_app:
             if yaml_app[app]["cat_id"] == cat_index:
-                tab_cont.append([app])
+                if len(tab_cont) < 5:
+                    tab_cont.append([app])
+                else:
+                    tab_cont.append(["..."])
+                    break
         if tab_cont:
             tab_list.append(cli_table(head = tab_head, cont = tab_cont))
+    # 没有应用时不打印空表格
     if not len(tab_list) > tab_amount:
         tab_list.append("\nNo more details.")
     cli_print(["/cs"] + tab_list + ["", "/ps"])
+    
+    '''
 
 # 应用搜索
 def app_search():

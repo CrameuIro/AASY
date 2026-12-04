@@ -29,16 +29,16 @@ def cli_exit():
     
 ''' 生成表格
 align为整个表的对齐方式，l: 左对齐, r: 右对齐, c: 居中
-cont为表的主体内容，列表的每一项应当为一个列表，对应表格的一行'''
+cont为表的主体内容，列表的每一项应当为一个列表，对应表格的一行；或者是字符串"/d"，表示添加分隔线'''
 def cli_table(head: list = [], title: str = "", align: str = "l", cont: list = []):
     table = PrettyTable(head)
     if title:
         table.title = title
     table.align = align
     if cont:
-        table.add_rows(cont)
-        return table
-    else:
-        return
-    
-    
+        for row in cont:
+            if row == "/d":
+                table.add_divider()
+            else:
+                table.add_row(row)
+    return table
