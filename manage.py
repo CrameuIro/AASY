@@ -17,14 +17,15 @@ def app_overview():
 
     while True:
         # 表格1：元数据
-        tab_head = [i for i in yaml_md]
         tab_cont = [yaml_md[i] for i in yaml_md]
         tab_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab_cont[1]))
         tab_cont = [tab_cont]
-        tab_1 = cli_table(head = tab_head, cont = tab_cont)
+        tab_1 = cli_table(
+                head = [i for i in yaml_md],
+                cont = tab_cont
+                )
         
         # 表格2：应用分类计数
-        tab_head = ["id", "category", "count"]
         cat_count = []
         tot_cat_count = 0
         for cat in yaml_cat:
@@ -46,9 +47,13 @@ def app_overview():
                 barc += "□"
             barc_cat_count.append(f"{barc} {cat}")
         '''
+        
         tab_cont = [[index + 1, cat, count] for (index, cat), count in zip(enumerate(yaml_cat), cat_count)]
         tab_cont += ["/d", [0, "Total", tot_cat_count]]
-        tab_2 = cli_table(head = tab_head, cont = tab_cont)
+        tab_2 = cli_table(
+                head = ["id", "category", "count"],
+                cont = tab_cont
+                )
 
         # 整合表格并打印
         tab_list = ["/cs", tab_1, tab_2]
@@ -72,7 +77,7 @@ def app_overview():
         
         # 表格3：分类详情一览
         if action == 0:
-            tab_title = "All apps"
+            tab_title = "All Apps"
             tab_head = ["id", "app", "category"]
             tab_cont = [[index + 1, app, yaml_cat[yaml_app[app]["cat_id"]]] for index, app in enumerate(yaml_app)]
             tab_cont = []
@@ -86,13 +91,17 @@ def app_overview():
                     tab_cont.append("/d")
         else:
             cat_name = yaml_cat[action - 1]
-            tab_title = f"apps from category: {cat_name}"
+            tab_title = f"Apps from Category: {cat_name}"
             tab_head = ["id", "app"]
             tab_cont = []
             for app in yaml_app:
                 if yaml_app[app]["cat_id"] == action - 1:
                     tab_cont.append([len(tab_cont) + 1, app])
-        tab_3 = cli_table(title = tab_title, head = tab_head, cont = tab_cont)
+        tab_3 = cli_table(
+                title = tab_title,
+                head = tab_head,
+                cont = tab_cont
+                )
                     
         # 打印表格
         cli_print(["/cs", tab_3, "", "/ps"])
@@ -111,6 +120,7 @@ def app_add():
         return
 
     yaml_cat = yaml_data["category"]
+    yaml_typ = yaml_data["codetype"]
     yaml_app = yaml_data["app"]
     
     # 用一个变量和一个字典存储新应用信息
@@ -127,14 +137,16 @@ def app_add():
         if 2 <= len(app_name) <= 64:
             break
     
-    # 准备表格
-    cat_list = yaml_data["category"]
-    tab_1 = app_info_tab()
-    tab_2 = cli_table(head = ["id", "category"], title = "App Categories", cont = [[index + 1, cat] for index, cat in enumerate(cat_list)])
+    # 准备分类表格
+    tab = cli_table(
+        title = "App Categories",
+        head = ["id", "category"],
+        cont = [[index + 1, cat] for index, cat in enumerate(yaml_cat)]
+        )
     
     # 询问分类编号
     while True:
-        cli_print(["/cs", tab_1, tab_2, "Please enter the category ID to which the new app belongs.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", app_info_tab(), tab, "Please enter the category id of the new app.", f"Enter {canc_code} to cancel."])
         app_cat = input().strip()
         if app_cat == canc_code:
             return
@@ -144,9 +156,33 @@ def app_add():
             continue
         if not 1 <= app_cat <= len(yaml_cat):
             continue
-        app_info["category"] = app_cat
-        # 这里继续
+            
+        app_info["category"] = yaml_cat[app_cat - 1]
+        break
     
+    # 准备类型表格
+    tab = cli_table(
+        title = "App Code Types",
+        head = ["id", "codetype"],
+        cont = [[index + 1, typ] for index, typ in enumerate(yaml_typ)]
+        )
+        
+    # 询问应用类型
+    while True:
+        cli_print(["/cs", app_info_tab(), tab, "Please enter the code type id of the new app.", f"Enter {canc_code} to cancel."])
+        app_typ = input().strip()
+        if app_typ == canc_code:
+            return
+        try:
+            app_typ = int(app_typ)
+        except:
+            continue
+        if not 1 <= app_typ <= len(yaml_typ):
+            continue
+            
+        app_info["codetype"] = yaml_typ[app_typ - 1]
+        break
+        
     
     
     
@@ -161,5 +197,9 @@ def app_info_tab():
         # 在codetype行后添加分隔线
         if key == "codetype":
             tab_cont.append("/d")
-    tab = cli_table(head = ["name", app_name], title = "New App Details", cont = tab_cont)
+    tab = cli_table(
+        head = ["name", app_name],
+        title = "New App Details",
+        cont = tab_cont
+        )
     return tab
