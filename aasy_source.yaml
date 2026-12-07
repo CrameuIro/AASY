@@ -1,6 +1,6 @@
 metadata:
   author: CrameuIro
-  update_time: 1795866219
+  update_time: 1796635384
 category:
 - ACGN
 - AppStores
@@ -16,6 +16,10 @@ category:
 codetype:
 - closed
 - open
+url:
+- f-droid
+- github
+- official
 app:
   Book's Story:
     cat_id: 0

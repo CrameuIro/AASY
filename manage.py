@@ -1,4 +1,4 @@
-from yaml import get_src_yaml, check_src_yaml, sl_src_yaml
+from yaml import get_src_yaml, check_src_yaml, sl_src_yaml, update_yaml
 from cli import cli_print, cli_table
 from init import get_aasy_config
 import time
@@ -18,6 +18,7 @@ def app_overview():
     while True:
         # 表格1：元数据
         tab_cont = [yaml_md[i] for i in yaml_md]
+        ''' 后续：把时间戳处理交给 init.py 的新函数处理，可自定义时间显示格式'''
         tab_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab_cont[1]))
         tab_cont = [tab_cont]
         tab_1 = cli_table(
@@ -122,22 +123,27 @@ def app_add():
     yaml_cat = yaml_data["category"]
     yaml_typ = yaml_data["codetype"]
     yaml_app = yaml_data["app"]
+    yaml_url = yaml_data["url"]
     
-    # 用一个变量和一个字典存储新应用信息
+    ''' app_name 新应用名称
+    app_info 用于列表展示的新应用信息
+    std_app_info 用于最终写入的标准格式的新应用信息，不包含应用名
+    '''
     global app_name, app_info
     app_name = ""
+    app_info = {"category": "", "codetype": ""}
+    for url in yaml_url:
+        app_info[url + " url"] = ""
+    std_app_info = {}
     
-    ''' 待办：在yaml中添加web列表（需要修改yaml.py的检查+创建新文件功能部分的代码）并简化以下代码 '''
-    # 三个网址
-    app_src_list = ["f-droid", "github", "official"]
-    app_info = {"category": "", "codetype": "", f"{app_src_list[0]} url": "", f"{app_src_list[1]} url": "", f"{app_src_list[2]} url": ""}
+    ''' 后续简化以下代码 '''
     
     
     # 询问应用名称
     while True:
         cli_print(["/cs", "Please enter the name of the new app.", "The name must be 2 ~ 64 characters long.", f"Enter {canc_code} to cancel."])
         app_name = input().strip()
-        if app_name == canc_code:
+        if app_name.lower() == canc_code:
             return
         if not 2 <= len(app_name) <= 64:
             continue
@@ -158,7 +164,7 @@ def app_add():
     # 询问分类编号
     while True:
         cli_print(["/cs", app_info_tab(), tab, "Please enter the category id.", f"Enter {canc_code} to cancel."])
-        app_cat = input().strip()
+        app_cat = input().strip().lower()
         if app_cat == canc_code:
             return
         try:
@@ -169,6 +175,7 @@ def app_add():
             continue
             
         app_info["category"] = yaml_cat[app_cat - 1]
+        std_app_info["cat_id"] = app_cat - 1
         break
     
     # 准备类型表格
@@ -181,7 +188,7 @@ def app_add():
     # 询问应用类型
     while True:
         cli_print(["/cs", app_info_tab(), tab, "Please enter the code type id.", f"Enter {canc_code} to cancel."])
-        app_typ = input().strip()
+        app_typ = input().strip().lower()
         if app_typ == canc_code:
             return
         try:
@@ -192,26 +199,33 @@ def app_add():
             continue
             
         app_info["codetype"] = yaml_typ[app_typ - 1]
+        std_app_info["typ_id"] = app_typ - 1
         break
     
     # 询问 F-Droid, Github, 官网链接
-    for src in app_src_list:
+    for url in yaml_url:
         while True:
-            cli_print(["/cs", app_info_tab(), f"Please enter the '{src}' url; leave blank if none.", f"Enter {canc_code} to cancel."])
+            cli_print(["/cs", app_info_tab(), f"Please enter the {url} url; leave blank if none.", f"Enter {canc_code} to cancel."])
             app_url = input().strip()
+            if app_url.lower() == canc_code:
+                return
             if not app_url:
                 break
             if not 8 <= len(app_url) <= 64:
                 continue
-            app_info[src + " url"] = app_url
+            std_app_info[url] = app_url
+            app_info[url + " url"] = app_url
             break
-            
-    cli_print(["/cs", app_info_tab(), "/ps"])
-        
     
+    # 最终确认
+    cli_print(["/cs", app_info_tab(), "Please confirm the details above are correct. (y/n)"])
+    if not input().strip().lower() == 'y':
+        return
     
-    
-    
+    # 更新yaml_data
+    yaml_data["app"][app_name] = std_app_info
+    update_yaml(yaml_data)
+    cli_print(["/cs", "Success.", "/ps"])
     return
     
 # 生成新应用信息表格

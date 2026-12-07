@@ -34,23 +34,38 @@ def check_src_yaml():
     try:
         with open(src_yaml_path, "r", encoding="utf-8") as f:
             yaml_data = yaml.load(f)
-    except:
+    except Exception:
         # 2. yaml解析出错
         return [2]
     
     # 3. yaml内容出错，此时返回是一个长度为3的列表，三项分别为：错误信号3、期望值、实际值
     ''' yaml = {...} 键与值类型完全匹配'''
     target = yaml_data
-    expected = {"metadata": dict, "category": list, "codetype": list, "app": dict}
-    if not (expected.keys() == target.keys() and (all(isinstance(target[val], expected[val]) for val in target))):
+    expected = {
+        "metadata": dict,
+        "category": list,
+        "codetype": list,
+        "url": list,
+        "app": dict
+        }
+        
+    if not isinstance(target, dict):
         # 返回报告
         required = {}
         for key, val in expected.items():
-            required[key] = type(val).__name__
+            required[key] = val.__name__
+        actual = type(target).__name__
+        
+        return [3, required, actual]
+    if not (target and expected.keys() == target.keys() and (all(isinstance(target[key], expected[key]) for key in expected))):
+        # 返回报告
+        required = {}
+        for key, val in expected.items():
+            required[key] = val.__name__
         actual = {}
         for key, val in target.items():
             actual[key] = type(val).__name__
-            
+
         return [3, required, actual]
         
     ''' "metadata": {...} 至少包含author, update_time键'''
@@ -64,9 +79,10 @@ def check_src_yaml():
         
     ''' "category": [...] 项数 >= 2
         "codetype": [...] 项数 >= 2
+        "url": [...] 项数 >= 2
     '''
-    min_list = [2, 2]
-    target_list = ["category", "codetype"]
+    min_list = [2, 2, 2]
+    target_list = ["category", "codetype", "url"]
     for target, min_count in zip(target_list, min_list):
         if len(yaml_data[target]) < min_count:
             # 返回报告
@@ -153,14 +169,14 @@ def sl_src_yaml():
         
     # 检查文件是否存在
     if os.path.exists(src_yaml_path):
-        # 备份旧的
+        # A. 备份旧的
         try:
             os.replace(src_yaml_path, bad_yaml_path)
         except:
             cli_print(["/cs", f"Unable to rename {src_yaml_path}."])
             return
         
-    # 创建新的
+    # B. 创建新的
     yaml_data = get_aasy_config("src_yaml_template")
     yaml = YAML()
     
@@ -169,13 +185,22 @@ def sl_src_yaml():
     while True:
         cli_print(["/cs", "Please provide a name for creating the new file.", "You may use uppercase and lowercase letters and numbers; the name must be 2 ~ 16 characters long.", f"Enter {canc_code} to cancel."])
         md_author = input().strip()
-        if md_author == canc_code:
+        if md_author.lower() == canc_code:
             return
         # 满足条件，继续
         if re.fullmatch(r'[a-zA-Z0-9]{2,16}', md_author):
             break
     
+    # 完善metadata信息并写入yaml文件
     yaml_data["metadata"]["author"] = md_author
+    update_yaml(yaml_data)
+
+
+# 更新update_time的值，把当前的yaml_data写入yaml文件
+def update_yaml(yaml_data: dict):
+    yaml = YAML()
+    
+    # 更新时间
     yaml_data["metadata"]["update_time"] = int(time.time())
     
     # 写入新文件
