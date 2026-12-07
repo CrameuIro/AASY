@@ -126,7 +126,12 @@ def app_add():
     # 用一个变量和一个字典存储新应用信息
     global app_name, app_info
     app_name = ""
-    app_info = {"category": "", "codetype": "", "f-droid url": "", "github url": "", "official url": ""}
+    
+    ''' 待办：在yaml中添加web列表（需要修改yaml.py的检查+创建新文件功能部分的代码）并简化以下代码 '''
+    # 三个网址
+    app_src_list = ["f-droid", "github", "official"]
+    app_info = {"category": "", "codetype": "", f"{app_src_list[0]} url": "", f"{app_src_list[1]} url": "", f"{app_src_list[2]} url": ""}
+    
     
     # 询问应用名称
     while True:
@@ -134,8 +139,14 @@ def app_add():
         app_name = input().strip()
         if app_name == canc_code:
             return
-        if 2 <= len(app_name) <= 64:
-            break
+        if not 2 <= len(app_name) <= 64:
+            continue
+        # 确认是否已存在同名应用，有则提醒
+        if {app_name} <= set(yaml_app):
+            cli_print(["/cs", f"'{app_name}' already exists. It will be replaced. Continue? (y/n)"])
+            if not input().strip().lower() == 'y':
+                continue
+        break
     
     # 准备分类表格
     tab = cli_table(
@@ -146,7 +157,7 @@ def app_add():
     
     # 询问分类编号
     while True:
-        cli_print(["/cs", app_info_tab(), tab, "Please enter the category id of the new app.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", app_info_tab(), tab, "Please enter the category id.", f"Enter {canc_code} to cancel."])
         app_cat = input().strip()
         if app_cat == canc_code:
             return
@@ -169,7 +180,7 @@ def app_add():
         
     # 询问应用类型
     while True:
-        cli_print(["/cs", app_info_tab(), tab, "Please enter the code type id of the new app.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", app_info_tab(), tab, "Please enter the code type id.", f"Enter {canc_code} to cancel."])
         app_typ = input().strip()
         if app_typ == canc_code:
             return
@@ -182,6 +193,20 @@ def app_add():
             
         app_info["codetype"] = yaml_typ[app_typ - 1]
         break
+    
+    # 询问 F-Droid, Github, 官网链接
+    for src in app_src_list:
+        while True:
+            cli_print(["/cs", app_info_tab(), f"Please enter the '{src}' url; leave blank if none.", f"Enter {canc_code} to cancel."])
+            app_url = input().strip()
+            if not app_url:
+                break
+            if not 8 <= len(app_url) <= 64:
+                continue
+            app_info[src + " url"] = app_url
+            break
+            
+    cli_print(["/cs", app_info_tab(), "/ps"])
         
     
     
