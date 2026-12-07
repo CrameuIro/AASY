@@ -1,6 +1,6 @@
 metadata:
   author: CrameuIro
-  update_time: 1796635384
+  update_time: 1796648291
 category:
 - ACGN
 - AppStores
@@ -1127,3 +1127,49 @@ app:
     typ_id: 1
     f-droid: https://f-droid.org/packages/com.atharok.btremote/
     official: https://gitlab.com/Atharok/BtRemote
+  MarkReader:
+    cat_id: 10
+    typ_id: 1
+    f-droid: https://f-droid.org/packages/com.markreader/
+    github: https://github.com/usamaiqb/mark-reader
+    official: https://usamaiqb.github.io/mark-reader/
+  DSH Go:
+    cat_id: 2
+    typ_id: 1
+    github: https://github.com/ccch1mneyyy/dsh-go
+    official: https://go.chimneys.ai/download
+  DSHA:
+    cat_id: 2
+    typ_id: 1
+    github: https://github.com/DSH-APP/DSHA
+  XMorph Clock:
+    cat_id: 8
+    typ_id: 1
+    github: https://github.com/Mahmud0808/XMorphClock
+    official: https://mahmud0808.github.io/XMorphClock/
+  Bluke:
+    cat_id: 10
+    typ_id: 1
+    f-droid: https://f-droid.org/packages/dev.arnv.bluke/
+    github: https://github.com/arnav-kr/Bluke
+  Monitor Root:
+    cat_id: 9
+    typ_id: 1
+    github: https://github.com/kevxngg/monitor-root
+    official: https://kevxngg.github.io/monitor-root/
+  ReFra:
+    cat_id: 4
+    typ_id: 1
+    f-droid: https://f-droid.org/packages/com.dot.gallery/
+    github: https://github.com/IacobIonut01/ReFra
+    official: https://iacobionut01.github.io/ReFra/
+  Material Files:
+    cat_id: 3
+    typ_id: 1
+    f-droid: https://f-droid.org/packages/me.zhanghai.android.files/
+    github: https://github.com/zhanghai/MaterialFiles
+  ADBKeyBoard:
+    cat_id: 9
+    typ_id: 1
+    f-droid: https://f-droid.org/packages/com.android.adbkeyboard/
+    github: https://github.com/senzhk/ADBKeyBoard
