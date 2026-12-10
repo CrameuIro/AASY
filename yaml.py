@@ -196,13 +196,16 @@ def sl_src_yaml():
     update_yaml(yaml_data)
 
 
-# 更新update_time的值，把当前的yaml_data写入yaml文件
+# 把当前的yaml_data写入yaml文件
 def update_yaml(yaml_data: dict):
     yaml = YAML()
     
     # 更新时间
     yaml_data["metadata"]["update_time"] = int(time.time())
     
+    # 应用排序
+    yaml_data["app"] = dict(sorted(yaml_data["app"].items(), key=lambda item: item[0].casefold()))
+
     # 写入新文件
     with open(src_yaml_path, 'w', encoding = 'utf-8') as f:
         yaml.dump(yaml_data, f)

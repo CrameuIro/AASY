@@ -220,6 +220,7 @@ def app_add():
     # 最终确认
     cli_print(["/cs", app_info_tab(), "Please confirm the details above are correct. (y/n)"])
     if not input().strip().lower() == 'y':
+        cli_print(["/cs", "Canceled.", "/ps"])
         return
     
     # 更新yaml_data
