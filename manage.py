@@ -117,6 +117,33 @@ def app_search_page():
     if not yaml_data:
         return
     
+    global yaml_app
+    yaml_app = yaml_data["app"]
+
+    while True:
+        cli_print(["/cs", "Please enter the name of the app to search for.", f"or enter {canc_code} to exit."])
+        app_name = input().strip()
+        if app_name.lower() == canc_code:
+            return
+        results = search_app(app_name)
+        # 无结果
+        if not results:
+            cli_print(["/cs", "No apps found.", "/ps"])
+            break
+        
+        # 有结果，准备搜索结果表格
+        tab_cont = [[index + 1, r] for index, r in enumerate(results)]
+        result_tab = cli_table(
+            title = f"Search Results for: {app_name}",
+            head = ["id", "app"], 
+            cont = tab_cont
+            )
+            
+        cli_print(["/cs", result_tab, "/ps"])
+        ''' 后续加入查看应用详情'''
+    
+    
+    
     return
 
 # 应用添加
@@ -237,6 +264,7 @@ def app_add_page():
     return
     
 # app_add_page() 生成新应用信息表格
+''' 后续改成通用函数，输入app字典生成表格'''
 def app_info_tab():
     tab_cont = []
     for key, val in app_info.items():
@@ -250,3 +278,20 @@ def app_info_tab():
         cont = tab_cont
         )
     return tab
+
+# 搜索应用
+def search_app(app_name: str):
+    substr_mat = []
+    for app in yaml_app:
+        if app_name.casefold() in app.casefold():
+            substr_mat.append(app)
+    app_map = {app.casefold(): app for app in yaml_app}
+    fuzzy_mat = difflib.get_close_matches(app_name, app_map.keys())
+    fuzzy_mat = [app_map[f] for f in fuzzy_mat]
+    matches = substr_mat + fuzzy_mat
+    
+    # 去重
+    matches = list(set(matches))
+    # 按长度排序
+    matches = sorted(matches, key = lambda m: len(m))
+    return matches

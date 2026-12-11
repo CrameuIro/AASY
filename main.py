@@ -1,5 +1,5 @@
 from cli import cli_print, cli_exit, artistic_font
-from manage import app_overview, app_search, app_add
+from manage import app_overview_page, app_search_page, app_add_page
 
 # 主菜单
 def main_menu():
