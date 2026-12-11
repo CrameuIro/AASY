@@ -1,5 +1,5 @@
 from ruamel.yaml import YAML
-from init import get_aasy_config
+from conf import get_aasy_config
 import os, re, time
 from cli import cli_print,cli_exit, cli_table
 

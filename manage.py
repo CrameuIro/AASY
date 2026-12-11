@@ -1,10 +1,11 @@
 from yaml import get_src_yaml, check_src_yaml, sl_src_yaml, update_yaml
 from cli import cli_print, cli_table
-from init import get_aasy_config
+from conf import get_aasy_config
 import time
+import difflib
 
 # 应用概览
-def app_overview():
+def app_overview_page():
     canc_code = get_aasy_config("cancel_code")
     
     yaml_data = get_src_yaml()
@@ -109,11 +110,17 @@ def app_overview():
     
 
 # 应用搜索
-def app_search():
+def app_search_page():
+    canc_code = get_aasy_config("cancel_code")
+    
+    yaml_data = get_src_yaml()
+    if not yaml_data:
+        return
+    
     return
 
 # 应用添加
-def app_add():
+def app_add_page():
     canc_code = get_aasy_config("cancel_code")
     
     yaml_data = get_src_yaml()
@@ -229,7 +236,7 @@ def app_add():
     cli_print(["/cs", "Success.", "/ps"])
     return
     
-# 生成新应用信息表格
+# app_add_page() 生成新应用信息表格
 def app_info_tab():
     tab_cont = []
     for key, val in app_info.items():

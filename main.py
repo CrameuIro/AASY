@@ -10,11 +10,11 @@ def main_menu():
         if action == "0":
             cli_exit()
         elif action == "1":
-            app_overview()
+            app_overview_page()
         elif action == "2":
-            app_search()
+            app_search_page()
         elif action == "3":
-            app_add()
+            app_add_page()
 
 if __name__ == '__main__':
     main_menu()
