@@ -4,18 +4,32 @@ from conf import get_aasy_config
 import time
 import difflib
 
-# 应用概览
-def app_overview_page():
-    canc_code = get_aasy_config("cancel_code")
-    
+# 初始化
+def manage_init(act: int):
+    # 尝试获取yaml文件内容
+    global yaml_data
     yaml_data = get_src_yaml()
     if not yaml_data:
         return
-
+    
+    global canc_code, yaml_md, yaml_cat, yaml_typ, yaml_url, yaml_app
+    canc_code = get_aasy_config("cancel_code")
     yaml_md = yaml_data["metadata"]
     yaml_cat = yaml_data["category"]
+    yaml_typ = yaml_data["codetype"]
+    yaml_url = yaml_data["url"]
     yaml_app = yaml_data["app"]
-
+    
+    # 跳转对应页面
+    if act == 1:
+        app_overview_page()
+    elif act == 2:
+        app_search_page()
+    elif act == 3:
+        app_add_page()
+        
+# 应用概览
+def app_overview_page():
     while True:
         # 表格1：元数据
         tab_cont = [yaml_md[i] for i in yaml_md]
@@ -67,18 +81,18 @@ def app_overview_page():
             cli_print(["", "No apps found.", "/ps"])
             return
         cli_print(["", "Enter id to view category details,", f"or enter {canc_code} to exit."])
-        action = input().strip().lower()
-        if action == canc_code:
+        act = input().strip().lower()
+        if act == canc_code:
             return
         try:
-            action = int(action)
+            act = int(act)
         except:
             continue
-        if not 0 <= action <= len(yaml_cat):
+        if not 0 <= act <= len(yaml_cat):
             continue
         
         # 表格3：分类详情一览
-        if action == 0:
+        if act == 0:
             tab_title = "All Apps"
             tab_head = ["id", "app", "category"]
             tab_cont = [[index + 1, app, yaml_cat[yaml_app[app]["cat_id"]]] for index, app in enumerate(yaml_app)]
@@ -92,12 +106,12 @@ def app_overview_page():
                 if len(tab_cont) > app_count:
                     tab_cont.append("/d")
         else:
-            cat_name = yaml_cat[action - 1]
+            cat_name = yaml_cat[act - 1]
             tab_title = f"Apps from Category: {cat_name}"
             tab_head = ["id", "app"]
             tab_cont = []
             for app in yaml_app:
-                if yaml_app[app]["cat_id"] == action - 1:
+                if yaml_app[app]["cat_id"] == act - 1:
                     tab_cont.append([len(tab_cont) + 1, app])
         tab_3 = cli_table(
                 title = tab_title,
@@ -111,15 +125,6 @@ def app_overview_page():
 
 # 应用搜索
 def app_search_page():
-    canc_code = get_aasy_config("cancel_code")
-    
-    yaml_data = get_src_yaml()
-    if not yaml_data:
-        return
-    
-    global yaml_app
-    yaml_app = yaml_data["app"]
-
     while True:
         cli_print(["/cs", "Please enter the name of the app to search for.", f"or enter {canc_code} to exit."])
         app_name = input().strip()
@@ -129,7 +134,7 @@ def app_search_page():
         # 无结果
         if not results:
             cli_print(["/cs", "No apps found.", "/ps"])
-            break
+            continue
         
         # 有结果，准备搜索结果表格
         tab_cont = [[index + 1, r] for index, r in enumerate(results)]
@@ -148,31 +153,7 @@ def app_search_page():
 
 # 应用添加
 def app_add_page():
-    canc_code = get_aasy_config("cancel_code")
-    
-    yaml_data = get_src_yaml()
-    if not yaml_data:
-        return
-
-    yaml_cat = yaml_data["category"]
-    yaml_typ = yaml_data["codetype"]
-    yaml_app = yaml_data["app"]
-    yaml_url = yaml_data["url"]
-    
-    ''' app_name 新应用名称
-    app_info 用于列表展示的新应用信息
-    std_app_info 用于最终写入的标准格式的新应用信息，不包含应用名
-    '''
-    global app_name, app_info
-    app_name = ""
-    app_info = {"category": "", "codetype": ""}
-    for url in yaml_url:
-        app_info[url + " url"] = ""
-    std_app_info = {}
-    
     ''' 后续简化以下代码 '''
-    
-    
     # 询问应用名称
     while True:
         cli_print(["/cs", "Please enter the name of the new app.", "The name must be 2 ~ 64 characters long.", f"Enter {canc_code} to cancel."])
@@ -187,17 +168,19 @@ def app_add_page():
             if not input().strip().lower() == 'y':
                 continue
         break
+        
+    # 根据输入的应用名app_name初始化新应用信息字典app_info
+    app_info = {app_name: {}}
     
-    # 准备分类表格
+    # 准备分类表格，询问分类编号
     tab = cli_table(
         title = "App Categories",
         head = ["id", "category"],
         cont = [[index + 1, cat] for index, cat in enumerate(yaml_cat)]
         )
     
-    # 询问分类编号
     while True:
-        cli_print(["/cs", app_info_tab(), tab, "Please enter the category id.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", app_info_tab(app_info), tab, "Please enter the category id.", f"Enter {canc_code} to cancel."])
         app_cat = input().strip().lower()
         if app_cat == canc_code:
             return
@@ -207,21 +190,18 @@ def app_add_page():
             continue
         if not 1 <= app_cat <= len(yaml_cat):
             continue
-            
-        app_info["category"] = yaml_cat[app_cat - 1]
-        std_app_info["cat_id"] = app_cat - 1
+        app_info[app_name]["cat_id"] = app_cat - 1
         break
     
-    # 准备类型表格
+    # 准备类型表格，询问应用类型
     tab = cli_table(
         title = "App Code Types",
         head = ["id", "codetype"],
         cont = [[index + 1, typ] for index, typ in enumerate(yaml_typ)]
         )
         
-    # 询问应用类型
     while True:
-        cli_print(["/cs", app_info_tab(), tab, "Please enter the code type id.", f"Enter {canc_code} to cancel."])
+        cli_print(["/cs", app_info_tab(app_info), tab, "Please enter the code type id.", f"Enter {canc_code} to cancel."])
         app_typ = input().strip().lower()
         if app_typ == canc_code:
             return
@@ -231,15 +211,13 @@ def app_add_page():
             continue
         if not 1 <= app_typ <= len(yaml_typ):
             continue
-            
-        app_info["codetype"] = yaml_typ[app_typ - 1]
-        std_app_info["typ_id"] = app_typ - 1
+        app_info[app_name]["typ_id"] = app_typ - 1
         break
     
-    # 询问 F-Droid, Github, 官网链接
+    # 询问F-Droid, Github和官网链接
     for url in yaml_url:
         while True:
-            cli_print(["/cs", app_info_tab(), f"Please enter the {url} url; leave blank if none.", f"Enter {canc_code} to cancel."])
+            cli_print(["/cs", app_info_tab(app_info), f"Please enter the {url} url; leave blank if none.", f"Enter {canc_code} to cancel."])
             app_url = input().strip()
             if app_url.lower() == canc_code:
                 return
@@ -247,46 +225,75 @@ def app_add_page():
                 break
             if not 8 <= len(app_url) <= 64:
                 continue
-            std_app_info[url] = app_url
-            app_info[url + " url"] = app_url
+            app_info[app_name][url] = app_url
             break
+            
+    # 应当至少输入一条链接，否则取消
+    if not len(app_info[app_name]) > 2:
+        cli_print(["/cs", "Canceled.", "You should at least enter one url.", "/ps"])
+        return
     
     # 最终确认
-    cli_print(["/cs", app_info_tab(), "Please confirm the details above are correct. (y/n)"])
+    cli_print(["/cs", app_info_tab(app_info), "Please confirm the details above are correct. (y/n)"])
     if not input().strip().lower() == 'y':
         cli_print(["/cs", "Canceled.", "/ps"])
         return
     
     # 更新yaml_data
-    yaml_data["app"][app_name] = std_app_info
+    yaml_data["app"][app_name] = app_info
     update_yaml(yaml_data)
     cli_print(["/cs", "Success.", "/ps"])
     return
     
-# app_add_page() 生成新应用信息表格
-''' 后续改成通用函数，输入app字典生成表格'''
-def app_info_tab():
+# 生成新应用信息表格
+'''
+输入字典格式同yaml应用字典格式：
+app_info = {app_name: {"cat_id": ..., "typ_id": ..., ...}}
+实例化之前需要有全局变量yaml_cat和yaml_typ
+'''
+def app_info_tab(info: dict):
+    (name, detail), = info.items()
     tab_cont = []
-    for key, val in app_info.items():
-        tab_cont.append([key, val])
-        # 在codetype行后添加分隔线
-        if key == "codetype":
-            tab_cont.append("/d")
+    
+    # 添加category行和code type行
+    attr_map = {
+        "cat_id": ["category", yaml_cat],
+        "typ_id": ["code type", yaml_typ]
+        }
+    
+    for attr, row in attr_map.items():
+        try:
+            row_name = row[0]
+            row_cont = row[1][detail[attr]]
+            tab_cont.append([row_name, row_cont])
+        except KeyError:
+            continue
+        
+    # 在codetype行后添加分隔线
+    tab_cont.append("/d")
+    
+    # 添加其他行
+    for attr, val in detail.items():
+        if not attr in attr_map.keys():
+            tab_cont.append([attr, val])
+        
     tab = cli_table(
-        head = ["name", app_name],
+        head = ["name", name],
         title = "New App Details",
         cont = tab_cont
         )
     return tab
 
 # 搜索应用
-def search_app(app_name: str):
+def search_app(name: str):
+    if not name:
+        return []
     substr_mat = []
     for app in yaml_app:
-        if app_name.casefold() in app.casefold():
+        if name.casefold() in app.casefold():
             substr_mat.append(app)
     app_map = {app.casefold(): app for app in yaml_app}
-    fuzzy_mat = difflib.get_close_matches(app_name, app_map.keys())
+    fuzzy_mat = difflib.get_close_matches(name, app_map.keys())
     fuzzy_mat = [app_map[f] for f in fuzzy_mat]
     matches = substr_mat + fuzzy_mat
     
