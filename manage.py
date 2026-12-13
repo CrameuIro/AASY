@@ -33,6 +33,7 @@ def app_overview_page():
     while True:
         # 表格1：元数据
         tab_cont = [yaml_md[i] for i in yaml_md]
+        
         ''' 后续：把时间戳处理交给 init.py 的新函数处理，可自定义时间显示格式'''
         tab_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab_cont[1]))
         tab_cont = [tab_cont]
@@ -44,96 +45,132 @@ def app_overview_page():
         # 表格2：应用分类计数
         cat_count = []
         tot_cat_count = 0
+        
         for cat in yaml_cat:
             cat_count.append(0)
         for app in yaml_app:
             cat_id = yaml_app[app]["cat_id"]
             cat_count[cat_id] += 1
             tot_cat_count += 1
-        '''
-        # 表格2：模拟柱状图
-        barc_onetwenty = tot_cat_count // 20
-        barc_cat_count = []
-        barc_tot_cat_count = f"■■■■■■■■■■■■■■■■■■■■ {tot_cat_count}"
-        for cat in cat_count:
-            barc = ""
-            for times in range (0, cat // barc_onetwenty):
-                barc += "■"
-            while len(barc) < 20:
-                barc += "□"
-            barc_cat_count.append(f"{barc} {cat}")
-        '''
-        
         tab_cont = [[index + 1, cat, count] for (index, cat), count in zip(enumerate(yaml_cat), cat_count)]
         tab_cont += ["/d", [0, "Total", tot_cat_count]]
         tab_2 = cli_table(
                 head = ["id", "category", "count"],
                 cont = tab_cont
                 )
+                
+        tab_2_len = len(tab_cont)
 
-        # 整合表格并打印
-        tab_list = ["/cs", tab_1, tab_2]
-        tab_amount = len(tab_list)
-        cli_print(tab_list)
+        # 整合表格并打印，询问是否继续
+        while True:
+            cli_print([
+                "/cs",
+                tab_1,
+                tab_2
+                ])
+            if tot_cat_count == 0:
+                cli_print([
+                "",
+                "No apps found.",
+                "/ps"
+                ])
+                return
+            cli_print([
+                "",
+                "Enter id to view category details,",
+                f"or enter {canc_code} to exit."
+                ])
+            act = input().strip().lower()
+            if act == canc_code or not act:
+                return
+            try:
+                act = int(act)
+            except:
+                continue
+            if not 0 <= act <= tab_2_len:
+                continue
         
-        # 询问是否继续
-        if tot_cat_count == 0:
-            cli_print(["", "No apps found.", "/ps"])
-            return
-        cli_print(["", "Enter id to view category details,", f"or enter {canc_code} to exit."])
-        act = input().strip().lower()
-        if act == canc_code:
-            return
-        try:
-            act = int(act)
-        except:
-            continue
-        if not 0 <= act <= len(yaml_cat):
-            continue
-        
-        # 表格3：分类详情一览
-        if act == 0:
-            tab_title = "All Apps"
-            tab_head = ["id", "app", "category"]
-            tab_cont = [[index + 1, app, yaml_cat[yaml_app[app]["cat_id"]]] for index, app in enumerate(yaml_app)]
-            tab_cont = []
-            for index, cat in enumerate(yaml_cat):
-                app_count = len(tab_cont)
+            # 表格3：分类详情一览
+            if act == 0:
+                tab_title = "All Apps"
+                tab_head = ["id", "app", "category"]
+                tab_cont = [[index + 1, app, yaml_cat[yaml_app[app]["cat_id"]]] for index, app in enumerate(yaml_app)]
+                tab_cont = []
+                
+                row_num = 1
+                for index, cat in enumerate(yaml_cat):
+                    app_count = len(tab_cont)
+                    for app in yaml_app:
+                        if yaml_app[app]["cat_id"] == index:
+                            tab_cont.append([row_num, app, cat])
+                            row_num += 1
+                    # 如果一个分类中有至少一个应用，添加分隔线
+                    if len(tab_cont) > app_count:
+                        tab_cont.append("/d")
+            else:
+                cat_name = yaml_cat[act - 1]
+                tab_title = f"Apps from Category: {cat_name}"
+                tab_head = ["id", "app"]
+                tab_cont = []
                 for app in yaml_app:
-                    if yaml_app[app]["cat_id"] == index:
-                        tab_cont.append([len(tab_cont) + 1, app, cat])
-                # 如果一个分类中有至少一个应用，添加分隔线
-                if len(tab_cont) > app_count:
-                    tab_cont.append("/d")
-        else:
-            cat_name = yaml_cat[act - 1]
-            tab_title = f"Apps from Category: {cat_name}"
-            tab_head = ["id", "app"]
-            tab_cont = []
-            for app in yaml_app:
-                if yaml_app[app]["cat_id"] == act - 1:
-                    tab_cont.append([len(tab_cont) + 1, app])
-        tab_3 = cli_table(
-                title = tab_title,
-                head = tab_head,
-                cont = tab_cont
-                )
+                    if yaml_app[app]["cat_id"] == act - 1:
+                        tab_cont.append([len(tab_cont) + 1, app])
+            tab_3 = cli_table(
+                    title = tab_title,
+                    head = tab_head,
+                    cont = tab_cont
+                    )
+            
+            tab_3_app = [row[1] for row in tab_cont if not row == "/d"]
+            tab_3_len = len(tab_3_app)
+                        
+            # 打印表格，询问是否继续
+            while True:
+                cli_print([
+                    "/cs",
+                    tab_3,
+                    "",
+                    "Enter id to view app details,",
+                    f"or enter {canc_code} to exit."
+                    ])
+                act = input().strip().lower()
+                if act == canc_code or not act:
+                    break
+                try:
+                    act = int(act)
+                except:
+                    continue
+                if not 1 <= act <= tab_3_len:
+                    continue
                     
-        # 打印表格
-        cli_print(["/cs", tab_3, "", "/ps"])
-    
+                # 显示应用详情
+                app_name = tab_3_app[act - 1]
+                app_detail = {app_name: yaml_app[app_name]}
+                cli_print([
+                    "/cs",
+                    app_info_tab(app_detail),
+                    "/ps"
+                    ])
 
 # 应用搜索
 def app_search_page():
     while True:
-        cli_print(["/cs", "Please enter the name of the app to search for.", f"or enter {canc_code} to exit."])
+        cli_print([
+            "/cs",
+            "Please enter the name of the app to search for.",
+            f"or enter {canc_code} to exit."
+            ])
         app_name = input().strip()
-        if app_name.lower() == canc_code:
+        if app_name.lower() == canc_code or not app_name:
             return
         results = search_app(app_name)
         # 无结果
         if not results:
-            cli_print(["/cs", "No apps found.", "/ps"])
+            cli_print([
+                "/cs",
+                "No apps found.",
+                "/ps"
+                ])
             continue
         
         # 有结果，准备搜索结果表格
@@ -144,27 +181,58 @@ def app_search_page():
             cont = tab_cont
             )
             
-        cli_print(["/cs", result_tab, "/ps"])
-        ''' 后续加入查看应用详情'''
-    
-    
-    
-    return
+        result_tab_len = len(tab_cont)
+        result_tab_app = [row[1] for row in tab_cont]
+        
+        # 显示结果，询问是否继续
+        while True:
+            cli_print([
+                "/cs",
+                result_tab,
+                "Enter id to view app details,",
+                f"or enter {canc_code} to exit."
+                ])
+            act = input().strip().lower()
+            if act == canc_code or not act:
+                break
+            try:
+                act = int(act)
+            except:
+                continue
+            if not 1 <= act <= result_tab_len:
+                continue
+                
+            # 显示应用详情
+            app_name = result_tab_app[act - 1]
+            app_detail = {app_name: yaml_app[app_name]}
+            cli_print([
+                "/cs",
+                app_info_tab(app_detail),
+                "/ps"
+                ])
 
 # 应用添加
 def app_add_page():
     ''' 后续简化以下代码 '''
     # 询问应用名称
     while True:
-        cli_print(["/cs", "Please enter the name of the new app.", "The name must be 2 ~ 64 characters long.", f"Enter {canc_code} to cancel."])
+        cli_print([
+            "/cs",
+            "Please enter the name of the new app.",
+            "The name must be 2 ~ 64 characters long.",
+            f"Enter {canc_code} to cancel."
+            ])
         app_name = input().strip()
-        if app_name.lower() == canc_code:
+        if app_name.lower() == canc_code or not app_name:
             return
         if not 2 <= len(app_name) <= 64:
             continue
         # 确认是否已存在同名应用，有则提醒
         if {app_name} <= set(yaml_app):
-            cli_print(["/cs", f"'{app_name}' already exists. It will be replaced. Continue? (y/n)"])
+            cli_print([
+                "/cs",
+                f"'{app_name}' already exists. It will be replaced. Continue? (y/n)"
+                ])
             if not input().strip().lower() == 'y':
                 continue
         break
@@ -180,7 +248,13 @@ def app_add_page():
         )
     
     while True:
-        cli_print(["/cs", app_info_tab(app_info), tab, "Please enter the category id.", f"Enter {canc_code} to cancel."])
+        cli_print([
+            "/cs",
+            app_info_tab(app_info),
+            tab,
+            "Please enter the category id.",
+            f"Enter {canc_code} to cancel."
+            ])
         app_cat = input().strip().lower()
         if app_cat == canc_code:
             return
@@ -201,7 +275,13 @@ def app_add_page():
         )
         
     while True:
-        cli_print(["/cs", app_info_tab(app_info), tab, "Please enter the code type id.", f"Enter {canc_code} to cancel."])
+        cli_print([
+            "/cs",
+            app_info_tab(app_info),
+            tab,
+            "Please enter the code type id.",
+            f"Enter {canc_code} to cancel."
+            ])
         app_typ = input().strip().lower()
         if app_typ == canc_code:
             return
@@ -217,7 +297,12 @@ def app_add_page():
     # 询问F-Droid, Github和官网链接
     for url in yaml_url:
         while True:
-            cli_print(["/cs", app_info_tab(app_info), f"Please enter the {url} url; leave blank if none.", f"Enter {canc_code} to cancel."])
+            cli_print([
+                "/cs",
+                app_info_tab(app_info),
+                f"Please enter the {url} url; leave blank if none.",
+                f"Enter {canc_code} to cancel."
+                ])
             app_url = input().strip()
             if app_url.lower() == canc_code:
                 return
@@ -234,15 +319,27 @@ def app_add_page():
         return
     
     # 最终确认
-    cli_print(["/cs", app_info_tab(app_info), "Please confirm the details above are correct. (y/n)"])
+    cli_print([
+        "/cs",
+        app_info_tab(app_info),
+        "Please confirm the details above are correct. (y/n)"
+        ])
     if not input().strip().lower() == 'y':
-        cli_print(["/cs", "Canceled.", "/ps"])
+        cli_print([
+            "/cs",
+            "Canceled.",
+            "/ps"
+            ])
         return
     
     # 更新yaml_data
     yaml_data["app"][app_name] = app_info
     update_yaml(yaml_data)
-    cli_print(["/cs", "Success.", "/ps"])
+    cli_print([
+        "/cs",
+        "Success.",
+        "/ps"
+        ])
     return
     
 # 生成新应用信息表格
@@ -279,7 +376,7 @@ def app_info_tab(info: dict):
         
     tab = cli_table(
         head = ["name", name],
-        title = "New App Details",
+        title = "App Details",
         cont = tab_cont
         )
     return tab
@@ -301,4 +398,7 @@ def search_app(name: str):
     matches = list(set(matches))
     # 按长度排序
     matches = sorted(matches, key = lambda m: len(m))
+    # 最多保留前20项
+    matches = [m for index, m in enumerate(matches) if index < 20]
+    
     return matches

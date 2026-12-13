@@ -4,7 +4,15 @@ from manage import manage_init
 # 主菜单
 def main_menu():
     while True:
-        cli_print(["/cs", artistic_font("AASY"), "1) App Overview", "2) Search Apps", "3) Add Apps", "0) Exit", ""])
+        cli_print([
+            "/cs",
+            artistic_font("AASY"),
+            "1) App Overview",
+            "2) Search Apps",
+            "3) Add Apps",
+            "0) Exit",
+            ""
+            ])
         try:
             act = int(input().strip())
         except Exception:
