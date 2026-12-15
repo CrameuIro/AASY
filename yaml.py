@@ -1,7 +1,8 @@
 from ruamel.yaml import YAML
 from conf import get_aasy_config
-import os, re, time
+import os, re
 from cli import cli_print,cli_exit, cli_table
+from tool import get_timestamp
 
 # 读取应用来源yaml文件。若有误返回False
 def get_src_yaml():
@@ -201,7 +202,7 @@ def update_yaml(yaml_data: dict):
     yaml = YAML()
     
     # 更新时间
-    yaml_data["metadata"]["update_time"] = int(time.time())
+    yaml_data["metadata"]["update_time"] = get_timestamp()
     
     # 应用排序：把yaml_data["app"]的每个键值对通过items()拆开为(应用名, 详情)二元组，使用每个二元组的第0项（即原字典的键）小写来排序，最后合并二元组列表为字典
     yaml_data["app"] = dict(sorted(yaml_data["app"].items(), key = lambda item: item[0].casefold()))

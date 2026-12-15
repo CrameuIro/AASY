@@ -1,8 +1,7 @@
 from yaml import get_src_yaml, check_src_yaml, sl_src_yaml, update_yaml
 from cli import cli_print, cli_table
 from conf import get_aasy_config
-import time
-import difflib
+from tool import get_strftime, get_matches
 
 # 初始化
 def manage_init(act: int):
@@ -33,9 +32,7 @@ def app_overview_page():
     while True:
         # 表格1：元数据
         tab_cont = [yaml_md[i] for i in yaml_md]
-        
-        ''' 后续：把时间戳处理交给 init.py 的新函数处理，可自定义时间显示格式'''
-        tab_cont[1] = time.strftime("%H:%M %d/%m/%Y", time.localtime(tab_cont[1]))
+        tab_cont[1] = get_strftime(tab_cont[1])
         tab_cont = [tab_cont]
         tab_1 = cli_table(
                 head = [i for i in yaml_md],
@@ -385,19 +382,10 @@ def app_info_tab(info: dict):
 def search_app(name: str):
     if not name:
         return []
-    substr_mat = []
-    for app in yaml_app:
-        if name.casefold() in app.casefold():
-            substr_mat.append(app)
-    app_map = {app.casefold(): app for app in yaml_app}
-    fuzzy_mat = difflib.get_close_matches(name, app_map.keys())
-    fuzzy_mat = [app_map[f] for f in fuzzy_mat]
-    matches = substr_mat + fuzzy_mat
     
-    # 去重
-    matches = list(set(matches))
-    # 按长度排序
-    matches = sorted(matches, key = lambda m: len(m))
+    app_list = [app for app in yaml_app]
+    matches = get_matches(name, app_list)
+
     # 最多保留前20项
     matches = [m for index, m in enumerate(matches) if index < 20]
     
