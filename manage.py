@@ -333,7 +333,7 @@ def app_add_page():
         return
     
     # 更新yaml_data
-    yaml_data["app"][app_name] = app_info
+    yaml_data["app"][app_name] = app_info[app_name]
     update_yaml(yaml_data)
     cli_print([
         "/cs",

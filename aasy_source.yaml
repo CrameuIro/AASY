@@ -1,6 +1,6 @@
 metadata:
   author: CrameuIro
-  update_time: 1796916887
+  update_time: 1797340514
 category:
 - ACGN
 - AppStores
@@ -444,6 +444,11 @@ app:
     cat_id: 8
     typ_id: 1
     github: https://github.com/Mahmud0808/Iconify
+  iDroid:
+    cat_id: 2
+    typ_id: 1
+    github: https://github.com/tiann/iDroid
+    official: https://idroid.run/
   ImageToolbox:
     cat_id: 10
     typ_id: 1
@@ -1000,6 +1005,11 @@ app:
     cat_id: 9
     typ_id: 1
     github: https://github.com/zhaobozhen/Anywhere-
+  UniCanta:
+    cat_id: 9
+    typ_id: 1
+    github: https://github.com/303562915/unicanta
+    official: https://303562915.github.io/unicanta/
   Universal GMS Doze:
     cat_id: 5
     typ_id: 1
