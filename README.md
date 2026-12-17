@@ -37,6 +37,7 @@ git clone https://github.com/CrameuIro/AASY
 * [SystemTools](#systemtools)
 * [UtilityTools](#utilitytools)
 ### ACGN
+[Back to Top](#contents)
 | 1 | Book's Story |
 | - | - |
 | F-DROID | https://f-droid.org/packages/ua.acclorite.book_story/
@@ -97,6 +98,7 @@ git clone https://github.com/CrameuIro/AASY
 | GITHUB | https://github.com/readest/readest
 
 ### AppStores
+[Back to Top](#contents)
 | 13 | Aurora Store |
 | - | - |
 | F-DROID | https://f-droid.org/packages/com.aurora.store/
@@ -130,6 +132,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://nikhilkain.github.io/vyxel-apps/
 
 ### EmulationTools
+[Back to Top](#contents)
 | 19 | AstrBot |
 | - | - |
 | GITHUB | https://github.com/zz6zz666/AstrBot-Android-App
@@ -182,6 +185,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://pgaskin.net/vento/
 
 ### FileManagement
+[Back to Top](#contents)
 | 30 | Amaze |
 | - | - |
 | F-DROID | https://f-droid.org/packages/com.amaze.filemanager/
@@ -212,6 +216,7 @@ git clone https://github.com/CrameuIro/AASY
 | GITHUB | https://github.com/WirelessAlien/ZipXtract
 
 ### MediaEntertainment
+[Back to Top](#contents)
 | 36 | bilimiao |
 | - | - |
 | GITHUB | https://github.com/10miaomiao/bilimiao2
@@ -300,6 +305,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://www.videolan.org/vlc/
 
 ### Root & Modules
+[Back to Top](#contents)
 | 53 | Adb-Root-Enabler |
 | - | - |
 | GITHUB | https://github.com/anasfanani/Adb-Root-Enabler
@@ -554,6 +560,7 @@ git clone https://github.com/CrameuIro/AASY
 | GITHUB | https://github.com/Dr-TSNG/ZygiskNext
 
 ### SocialCommunication
+[Back to Top](#contents)
 | 110 | Arcane Chat |
 | - | - |
 | F-DROID | https://f-droid.org/packages/chat.delta.lite/
@@ -567,6 +574,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://delta.chat/
 
 ### Study & Office
+[Back to Top](#contents)
 | 112 | Butterfly |
 | - | - |
 | F-DROID | https://f-droid.org/packages/dev.linwood.butterfly/
@@ -591,6 +599,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://saber.adil.hanney.org/
 
 ### SystemCustomization
+[Back to Top](#contents)
 | 116 | Delta |
 | - | - |
 | F-DROID | https://f-droid.org/packages/website.leifs.delta.foss/
@@ -618,6 +627,7 @@ git clone https://github.com/CrameuIro/AASY
 | OFFICIAL | https://zfont.pages.dev/
 
 ### SystemTools
+[Back to Top](#contents)
 | 121 | Activity Launcher |
 | - | - |
 | F-DROID | https://f-droid.org/packages/de.szalkowski.activitylauncher/
@@ -815,6 +825,7 @@ git clone https://github.com/CrameuIro/AASY
 | GITHUB | https://github.com/1372Slash/Zenith
 
 ### UtilityTools
+[Back to Top](#contents)
 | 163 | Amarok |
 | - | - |
 | F-DROID | https://f-droid.org/packages/deltazero.amarok.foss/

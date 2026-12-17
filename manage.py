@@ -437,7 +437,7 @@ def update_md():
             
     for index, cat in enumerate(yaml_cat):
         # 分类名做小标题
-        main += [f"### {cat}", "\n"]
+        main += [f"### {cat}", "\n", "[Back to Top](#contents)", "\n"]
 
         for app in yaml_app:
             cat_id = yaml_app[app]["cat_id"]
