@@ -8,7 +8,8 @@ aasy_config = {
     'codetype': ['closed', 'open'],
     'url': ['f-droid', 'github', 'official'],
     'app': {}
-    }
+    },
+"plain_readme_path": "docs/plain_README.md"
 }
 
 # 获取aasy配置

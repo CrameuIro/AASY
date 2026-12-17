@@ -220,6 +220,11 @@ def app_add_page():
             f"Enter {canc_code} to cancel."
             ])
         app_name = input().strip()
+        '''调试功能：跳过应用添加，直接执行更新'''
+        if app_name.lower() == "/update":
+            update_yaml(yaml_data)
+            update_md()
+            return
         if app_name.lower() == canc_code or not app_name:
             return
         if not 2 <= len(app_name) <= 64:
@@ -332,14 +337,19 @@ def app_add_page():
     # 更新yaml_data
     yaml_data["app"][app_name] = app_info[app_name]
     update_yaml(yaml_data)
+        
+    # 更新README.md
+    update_md()
+    
     cli_print([
-        "/cs",
-        "Success.",
-        "/ps"
-        ])
+    "/cs",
+    "Success.",
+    "/ps"
+    ])
+    
     return
     
-# 生成新应用信息表格
+# 生成应用信息表格
 '''
 输入字典格式同yaml应用字典格式：
 app_info = {app_name: {"cat_id": ..., "typ_id": ..., ...}}
@@ -390,3 +400,76 @@ def search_app(name: str):
     matches = [m for index, m in enumerate(matches) if index < 20]
     
     return matches
+
+# 更新README.md
+def update_md():
+    # 重新给yaml_app赋值以刷新变更
+    yaml_app = yaml_data["app"]
+    
+    # 标题部分
+    title = [
+        "## Open-Source Apps Preview",
+        "\n",
+        "### Contents",
+        "\n"
+        ]
+    
+    # 目录部分
+    contents = []
+    for cat in yaml_cat:
+        std_cat = ""
+        for char in cat:
+            if not char.strip():
+                std_cat += "-"
+            else:
+                std_cat += char.lower()
+        contents += [f"* [{cat}](#{std_cat})"]
+        contents.append("\n")
+        
+    # 主体部分
+    main = []
+    app_amount = 0
+    
+    for index, typ in enumerate(yaml_typ):
+        if typ == "open":
+            target_typ_id = index
+            break
+            
+    for index, cat in enumerate(yaml_cat):
+        # 分类名做小标题
+        main += [f"### {cat}", "\n"]
+
+        for app in yaml_app:
+            cat_id = yaml_app[app]["cat_id"]
+            typ_id = yaml_app[app]["typ_id"]
+            if cat_id == index and typ_id == target_typ_id:
+                app_amount += 1
+                # 添加应用
+                main += [f"| {app_amount} | {app} |", "\n", "| - | - |"]
+                for attr_id, attr in enumerate(yaml_app[app]):
+                    if attr_id > 1:
+                        attr_name = attr.upper()
+                        attr_cont = yaml_app[app][attr]
+                        main += f"\n| {attr_name} | {attr_cont}"
+                main.append("\n\n")
+    
+    # 合并三部分
+    new_sec_list = title + contents + main
+    
+    # 转化为字符串
+    new_sec = ""
+    for row in new_sec_list:
+        new_sec += row
+    
+    # 获取原README文档路径
+    plain_readme_path = get_aasy_config("plain_readme_path")
+    
+    # 拼接内容
+    with open(plain_readme_path, "r", encoding="utf-8") as f:
+        base_sec = f.read()
+        
+    full_sec = base_sec + new_sec
+    
+    # 写入README.md
+    with open("README.md", "w", encoding="utf-8") as f:
+        f.write(full_sec)
