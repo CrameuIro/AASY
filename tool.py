@@ -17,7 +17,6 @@ def get_matches(name: str, cont: list):
         if name.casefold() in item:
             substr_mat.append(cont_map[item])
     fuzzy_mat = difflib.get_close_matches(name, cont_map.values())
-    input(f"substr_mat = {substr_mat}/nfuzzy_mat = {fuzzy_mat}")
     matches = substr_mat + fuzzy_mat
     
     # 去重
